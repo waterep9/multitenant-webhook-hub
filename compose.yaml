@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    command: ["node", "--no-warnings", "src/server.js"]
+    environment:
+      PORT: "8788"
+      DATABASE_PATH: /app/data/webhook-hub.db
+      ADMIN_TOKEN: change-me-in-production
+    ports:
+      - "8788:8788"
+    volumes:
+      - webhook-data:/app/data
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["node", "--no-warnings", "src/worker-process.js"]
+    environment:
+      DATABASE_PATH: /app/data/webhook-hub.db
+      WORKER_CONCURRENCY: "4"
+    volumes:
+      - webhook-data:/app/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  webhook-data:
